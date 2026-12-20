@@ -1,0 +1,10 @@
+version = 0.1
+
+[default.deploy.parameters]
+stack_name = "warmrelay-backend"
+region = "ap-south-1"
+s3_bucket = "warmrelay-sam-artifacts-888809754172"
+capabilities = "CAPABILITY_IAM"
+confirm_changeset = false
+fail_on_empty_changeset = false
+ 

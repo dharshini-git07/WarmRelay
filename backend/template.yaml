@@ -32,8 +32,8 @@ Globals:
     CorsConfiguration:
       AllowOrigins: !Split [",", !Ref CorsAllowOrigins]
       AllowHeaders:
-        - content-type
-        - authorization
+        - Content-Type
+        - Authorization
       AllowMethods:
         - GET
         - POST

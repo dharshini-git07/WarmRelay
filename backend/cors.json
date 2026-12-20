@@ -1,0 +1,16 @@
+{
+  "AllowOrigins": [
+    "https://warmrelay-coral.vercel.app",
+    "http://localhost:5173"
+  ],
+  "AllowMethods": [
+    "GET",
+    "POST",
+    "OPTIONS"
+  ],
+  "AllowHeaders": [
+    "Content-Type",
+    "Authorization"
+  ],
+  "MaxAge": 3600
+}
