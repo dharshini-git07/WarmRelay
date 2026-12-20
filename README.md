@@ -4,7 +4,7 @@ WarmRelay is a winter-relief coordination platform concept that helps collection
 
 **Live demo:** [warmrelay-coral.vercel.app](https://warmrelay-coral.vercel.app/)
 
-> The current dashboards and workflows use local demo data in the browser. They do not connect to an AWS backend, Amazon Bedrock, or a real authentication service.
+> Dashboard role selection is a demo session, not real authentication. Live inventory, requests, matching, claims, and delivery actions use the configured API when it is reachable. The coordinator's reallocation exercise remains local demo data. No Amazon Bedrock integration is present.
 
 ## Problem
 
@@ -33,19 +33,21 @@ WarmRelay brings inventory, shelter requests, and volunteer pickups into one cle
 
 ## System architecture
 
-The React application contains separate role dashboards and a local demo session helper. The coordinator page uses a standalone deterministic matching and reallocation engine. The engine creates structured proposals, checks inventory and request quantities, and applies changes only after coordinator approval.
+The React application contains separate role dashboards, a tab-scoped demo role selector, and one centralized API service (`src/services/warmrelayApi.js`). It calls the configured API for inventory, requests, matches, claims, claim cancellation, and delivery confirmation. Set `VITE_WARMRELAY_API_BASE_URL` to configure the API base URL; see `warmrelay/.env.example`.
 
-The project also contains a separate `backend/` directory with AWS SAM and Lambda files. The frontend does not currently connect to that backend. No AWS calls, Bedrock reasoning, or real authentication are part of the live demo.
+The coordinator also retains a separate local reallocation exercise. It uses a deterministic matching engine and updates only its local demo state. The browser role selector is not an authentication boundary. The project contains AWS SAM and Lambda source in `backend/`; its deployed reachability and CORS configuration must allow the frontend origin for live API calls to work.
+
+The API currently has no claims-list endpoint. The coordinator reads claimed and delivered totals from shelter request counters rather than listing individual claims.
 
 ## Demo workflow
 
-1. Open the [live demo](https://warmrelay-coral.vercel.app/) and choose Coordinator, Volunteer, or Shelter on the demo login page.
-2. In the coordinator dashboard, choose the backup-stock scenario and simulate a volunteer becoming unavailable.
-3. Review the proposed replacement and approve or reject it. Or choose the insufficient-stock scenario to see why no replacement is offered.
-4. In the volunteer dashboard, accept or decline a pickup, then update pickup and delivery status.
-5. In the shelter dashboard, submit a request and view its local demo status.
+1. Open the [live demo](https://warmrelay-coral.vercel.app/) and choose Coordinator, Volunteer, or Shelter.
+2. Use live inventory, request, matching, claim, and delivery actions when the configured API is available.
+3. In the coordinator dashboard, use **Local Reallocation Demo** to review the backup-stock and insufficient-stock scenarios. These proposals do not modify API records.
+4. The volunteer dashboard can claim a live match, cancel a claim, or confirm delivery with its one-time claim token.
+5. The shelter dashboard submits live requests and shows matching inventory and request counters.
 
-Actions are held in browser state for the current demo session. They are not saved to production records.
+The demo role is held in tab-scoped browser storage. API actions affect API records; the separate reallocation exercise is held in browser memory only.
 
 ## Local setup
 

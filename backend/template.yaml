@@ -13,7 +13,7 @@ Parameters:
     Description: Name of the existing shelter requests table. This stack does not manage this table.
   CorsAllowOrigins:
     Type: String
-    Default: http://localhost:5173,http://127.0.0.1:5173
+    Default: https://warmrelay-coral.vercel.app,http://localhost:5173,http://127.0.0.1:5173
     Description: Comma-separated browser origins allowed to call the HTTP API.
 
 Globals:

@@ -1,7 +1,6 @@
 import { useState } from 'react'
-import { Activity, AlertTriangle, ArrowRight, Check, CheckCircle2, Clock3, Hand, LogOut, MapPin, Package, RefreshCw, ShieldCheck, Snowflake, Users, X } from 'lucide-react'
-import { useNavigate } from 'react-router-dom'
-import { endDemoSession } from '../auth/demoSession.js'
+import { Activity, AlertTriangle, ArrowRight, Check, CheckCircle2, Clock3, Hand, MapPin, Package, RefreshCw, ShieldCheck, Snowflake, Users, X } from 'lucide-react'
+import CoordinatorLivePanel from './CoordinatorLivePanel.jsx'
 import { createDemoScenario, ReallocationEngine } from '../agent/reallocationEngine.js'
 import './OperationsCenter.css'
 import './CoordinatorManagement.css'
@@ -45,8 +44,7 @@ function ProposalCard({ proposal, engine, onUpdate }) {
   </article>
 }
 
-export default function OperationsCenter() {
-  const navigate = useNavigate()
+function LocalReallocationDemo() {
   const [scenario, setScenario] = useState('replacement')
   const [engine, setEngine] = useState(() => new ReallocationEngine(createDemoScenario('replacement')))
   const [state, setState] = useState(() => engine.snapshot())
@@ -59,11 +57,6 @@ export default function OperationsCenter() {
   const requestedAcrossShelters = state.requests.reduce((sum, request) => sum + request.requestedQuantity, 0)
   const available = state.inventory.reduce((sum, point) => sum + point.availableQuantity, 0)
   const proposal = state.proposals.at(-1)
-
-  function logout() {
-    endDemoSession()
-    navigate('/login', { replace: true })
-  }
 
   function reset(nextScenario = scenario) {
     setScenario(nextScenario)
@@ -119,7 +112,7 @@ export default function OperationsCenter() {
 
   return <section className="ops-page">
     <div className="ops-wrap">
-      <div className="ops-topline"><div><span className="ops-eyebrow">COORDINATOR WORKSPACE</span><h1>Relief, rerouted <span>with care.</span></h1><p>Monitor winter relief allocations and review safe alternatives when plans change.</p></div><div className="ops-session-controls"><div className="simulation-badge"><span className="simulation-dot"/> DEMO MODE </div> <button className="ops-logout" type="button" onClick={logout}><LogOut size={15}/> Log out</button></div></div>
+      <div className="ops-topline"><div><span className="ops-eyebrow">LOCAL REALLOCATION DEMO</span><h1>Relief, rerouted <span>with care.</span></h1><p>Review deterministic replacement plans for simulated disruptions.</p></div><div className="simulation-badge"><span className="simulation-dot"/> DEMO MODE</div></div>
       <div className="ops-banner"><div className="ops-banner-mark"><Snowflake size={18}/></div><div><strong>Hope Shelter · winter relief</strong><span>Volunteer availability disruption scenario</span></div><button className="ops-reset" onClick={() => reset()}><RefreshCw size={15}/> Reset scenario</button></div>
       <div className="ops-metrics"><article className="metric-card"><span className="metric-icon"><Package size={18}/></span><span className="metric-label">AVAILABLE BLANKETS</span><strong>{available}</strong><small>Across {state.inventory.length} collection points</small></article><article className="metric-card"><span className="metric-icon"><Hand size={18}/></span><span className="metric-label">SHELTER REQUESTS</span><strong>{state.requests.length}</strong><small>{requestedAcrossShelters} blankets requested · all shelters</small></article><article className="metric-card"><span className="metric-icon"><RefreshCw size={18}/></span><span className="metric-label">ACTIVE ALLOCATIONS</span><strong>{activeAllocations.length}</strong><small>{activeBlankets} blankets assigned</small></article><article className="metric-card"><span className="metric-icon"><Users size={18}/></span><span className="metric-label">AVAILABLE VOLUNTEERS</span><strong>{state.volunteers.filter((person) => person.available).length}</strong><small>Assigned pickup roster</small></article></div>
 
@@ -137,4 +130,8 @@ export default function OperationsCenter() {
       <p className="ops-footnote">Proposal matching uses deterministic rules.</p>
     </div>
   </section>
+}
+
+export default function OperationsCenter() {
+  return <><CoordinatorLivePanel/><LocalReallocationDemo/></>
 }
