@@ -1,0 +1,142 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: WarmRelay winter-relief coordination API (uses existing inventory and request tables).
+
+Parameters:
+  InventoryTableName:
+    Type: String
+    Default: WarmRelayInventory
+    Description: Name of the existing inventory table. This stack does not manage this table.
+  RequestsTableName:
+    Type: String
+    Default: WarmRelayRequests
+    Description: Name of the existing shelter requests table. This stack does not manage this table.
+  CorsAllowOrigins:
+    Type: String
+    Default: http://localhost:5173,http://127.0.0.1:5173
+    Description: Comma-separated browser origins allowed to call the HTTP API.
+
+Globals:
+  Function:
+    Runtime: nodejs22.x
+    Architectures:
+      - arm64
+    Timeout: 15
+    MemorySize: 256
+    Environment:
+      Variables:
+        INVENTORY_TABLE: !Ref InventoryTableName
+        REQUESTS_TABLE: !Ref RequestsTableName
+        CLAIMS_TABLE: !Ref WarmRelayClaims
+  HttpApi:
+    CorsConfiguration:
+      AllowOrigins: !Split [",", !Ref CorsAllowOrigins]
+      AllowHeaders:
+        - content-type
+        - authorization
+      AllowMethods:
+        - GET
+        - POST
+        - OPTIONS
+      MaxAge: 600
+
+Resources:
+  WarmRelayClaims:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: WarmRelayClaims
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: claimId
+          AttributeType: S
+      KeySchema:
+        - AttributeName: claimId
+          KeyType: HASH
+
+  WarmRelayApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: "$default"
+
+  WarmRelayFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: src/index.handler
+      Policies:
+        - Version: '2012-10-17'
+          Statement:
+            - Sid: ReadAndWriteInventoryAndRequests
+              Effect: Allow
+              Action:
+                - dynamodb:GetItem
+                - dynamodb:PutItem
+                - dynamodb:Scan
+                - dynamodb:TransactWriteItems
+              Resource:
+                - !Sub arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${InventoryTableName}
+                - !Sub arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${RequestsTableName}
+            - Sid: ReadAndTransactClaims
+              Effect: Allow
+              Action:
+                - dynamodb:GetItem
+                - dynamodb:TransactWriteItems
+              Resource:
+                - !GetAtt WarmRelayClaims.Arn
+      Events:
+        GetInventory:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref WarmRelayApi
+            Path: /inventory
+            Method: GET
+        CreateInventory:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref WarmRelayApi
+            Path: /inventory
+            Method: POST
+        GetRequests:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref WarmRelayApi
+            Path: /requests
+            Method: GET
+        CreateRequest:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref WarmRelayApi
+            Path: /requests
+            Method: POST
+        GetMatches:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref WarmRelayApi
+            Path: /matches
+            Method: GET
+        CreateClaim:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref WarmRelayApi
+            Path: /claims
+            Method: POST
+        CancelClaim:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref WarmRelayApi
+            Path: /claims/cancel
+            Method: POST
+        ConfirmDelivery:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref WarmRelayApi
+            Path: /deliveries/confirm
+            Method: POST
+
+Outputs:
+  ApiUrl:
+    Description: Base URL for the WarmRelay HTTP API.
+    Value: !Sub https://${WarmRelayApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}
+  ClaimsTableName:
+    Description: Name of the claims table created by this stack.
+    Value: !Ref WarmRelayClaims

@@ -1,0 +1,5 @@
+.ops-session-controls{display:flex;align-items:center;gap:10px;flex:none}
+.ops-logout{min-height:42px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 12px;border:1px solid #dce5dc;border-radius:8px;background:#fff;color:#315b3d;font-size:13px;font-weight:700;cursor:pointer;transition:background .15s,border-color .15s}
+.ops-logout:hover{background:#f1f6ef;border-color:#afc8b1}
+.ops-logout:focus-visible{outline:3px solid #f4a261;outline-offset:2px}
+@media(max-width:580px){.ops-session-controls{justify-content:space-between;gap:8px;margin-top:14px}.ops-session-controls .simulation-badge{display:inline-grid;margin-top:0;white-space:normal}.ops-logout{min-height:38px;padding:7px 9px;font-size:12px}}

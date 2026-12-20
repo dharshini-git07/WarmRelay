@@ -1,0 +1,10 @@
+.manager-intro{margin:-4px 0 15px;color:#68776b;font-size:13px;line-height:1.5}.manager-forms{display:grid;grid-template-columns:1fr 1fr;gap:13px}.manager-forms>form{display:grid;align-content:start;gap:10px;padding:13px;border:1px solid #e8ede7;border-radius:9px;background:#fbfcfa}.manager-forms h3{display:flex;align-items:center;gap:7px;margin:0 0 1px;color:#31583b;font-size:14px}.manager-forms h3 svg{color:#247a50}.manager-forms label{display:grid;gap:5px;color:#506254;font-size:12px;font-weight:700}.manager-forms input,.manager-forms select{width:100%;height:39px;padding:8px 10px;border:1px solid #d2ddd2;border-radius:6px;background:#fff;color:#2b3c30;font:inherit;font-size:13px}.manager-forms input:focus,.manager-forms select:focus{outline:3px solid #247a5030;border-color:#247a50}.manager-fields{display:grid;grid-template-columns:1fr .7fr;gap:9px}.manager-submit-row{display:grid;grid-template-columns:.8fr 1fr;align-items:end;gap:9px}.manager-forms .ops-button{min-height:39px;font-size:12px}.manager-request-list{display:grid;margin-top:14px;border-top:1px solid #e9eee8}.manager-request-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 2px;border-bottom:1px solid #edf0ec}.manager-request-row>div{display:grid;gap:3px}.manager-request-row strong{color:#354b39;font-size:13px}.manager-request-row>div span{color:#6d7b6f;font-size:12px}.manager-request-row .coverage-good,.manager-request-row .coverage-low{font-size:9px;text-align:center}
+@media(max-width:580px){.manager-forms{grid-template-columns:1fr}.manager-forms>form{padding:11px}.manager-request-row{align-items:flex-start;flex-direction:column}.manager-request-row .coverage-good,.manager-request-row .coverage-low{margin-left:0}}
+.ops-eyebrow,.metric-label,.panel-step{font-size:12px}
+.request-urgency{font-size:11px}
+.scenario-option small,.ops-notice,.proposal-reason,.proposal-actions>span{font-size:13px}
+.ops-status,.proposal-facts{font-size:11px}
+.route-stop small{font-size:10px}
+.timeline-text strong{font-size:12px}
+.timeline-text>div>span{font-size:13px}
+.workflow-rail span{font-size:10px}

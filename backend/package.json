@@ -1,0 +1,21 @@
+{
+  "name": "warmrelay-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AWS SAM Lambda API for WarmRelay winter relief coordination",
+  "main": "src/index.js",
+  "files": [
+    "src/index.js"
+  ],
+  "scripts": {
+    "check": "node --check src/index.js",
+    "smoke": "node --test test/smoke.test.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.1192.0",
+    "@aws-sdk/lib-dynamodb": "^3.1191.0"
+  }
+}
